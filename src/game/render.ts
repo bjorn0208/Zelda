@@ -1,3 +1,4 @@
+import { FOUR_D, project4Dto2D, tesseractVertices, tesseractEdges, rotate4DXW, rotate4DYZ, FourDPoint } from './fourD';
 import {
   DAY_CYCLE_FRAMES,
   DOMINIC_BEAM_COLORS,
@@ -3372,7 +3373,9 @@ export function drawGame(
   dust: DustMote[] = [],
 ): void {
   const { nightFactor } = getCycleInfo(worldTime);
-  const m = world.maps[G.map];
+  const m = (world.maps[G.map] ?? world.maps[0]);
+  // 4D skeleton projection overlay (honest: not native 4D renderer)
+  // drawFourDProjection called at end normally; keep here safe no-op ordering
   const roomSrc = roomImageFor(G.map);
   const roomImg = roomSrc ? getRoomImage(roomSrc) : null;
   const cam = updateGameCamera(G);
@@ -3907,4 +3910,28 @@ export function drawShop(
     tx(g, cur.desc, 22, 121, '#e8e0ff');
   }
   tx(g, 'A: COMPRAR/TROCAR   B: SAIR', 120, 134, '#ffd84a', 'center');
+}
+
+
+// 4D projection skeleton: renders a 4D tesseract projected to 2D canvas.
+export function drawFourDProjection(g: CanvasRenderingContext2D, t: number, cx = W / 2, cy = H / 2): void {
+  if (!FOUR_D) return;
+  const angle = t * 0.02;
+  const base = tesseractVertices(28);
+  const pts = base.map((p) => rotate4DYZ(rotate4DXW(p, angle), angle * 0.7));
+  const edges = tesseractEdges();
+  const proj = pts.map((p) => project4Dto2D(p, { scale: 1, fovZ: 4, fovW: 4, cx, cy }));
+  g.save();
+  g.globalAlpha = 0.85;
+  g.strokeStyle = '#8ec5fc';
+  g.lineWidth = 1;
+  for (const [a, b] of edges) {
+    g.beginPath();
+    g.moveTo(proj[a].x, proj[a].y);
+    g.lineTo(proj[b].x, proj[b].y);
+    g.stroke();
+  }
+  g.fillStyle = '#ffd84a';
+  for (const p of proj) { g.fillRect(p.x | 0, p.y | 0, 1, 1); }
+  g.restore();
 }

@@ -230,6 +230,7 @@ export interface ProgressState {
 
 export interface HeroState {
   map: number;
+  w?: number;
   x: number;
   y: number;
   dir: number;
