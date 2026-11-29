@@ -3375,6 +3375,8 @@ export function drawGame(
 ): void {
   const { nightFactor } = getCycleInfo(worldTime);
   const m = (world.maps[G.map] ?? world.maps[0]);
+  // 3D skeleton projection overlay (not native WebGL)
+  // drawThreeDProjection(g, t, W / 2, H / 2); // called at end via wrapper
   // 4D skeleton projection overlay (honest: not native 4D renderer)
   // drawFourDProjection called at end normally; keep here safe no-op ordering
   const roomSrc = roomImageFor(G.map);
@@ -3718,6 +3720,8 @@ export function drawInventory(
   dust: DustMote[] = [],
 ): void {
   drawGame(g, world, G, V, hn, t, input, analogActive, particles, projectiles, weather, worldTime, dust);
+  // 3D projection overlay on top of 2D game
+  drawThreeDProjection(g, t, W / 2, H / 2);
   R(g, 'rgba(6, 9, 18, 0.72)', 0, 0, W, H);
 
   // RE4 Tactical Attaché Frame
