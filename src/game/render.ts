@@ -1,3 +1,4 @@
+import { THREE_D, project3Dto2D, cubeVertices, cubeEdges, rotate3DX, rotate3DY, ThreeDPoint } from './threeD';
 import { FOUR_D, project4Dto2D, tesseractVertices, tesseractEdges, rotate4DXW, rotate4DYZ, FourDPoint } from './fourD';
 import {
   DAY_CYCLE_FRAMES,
@@ -3933,5 +3934,20 @@ export function drawFourDProjection(g: CanvasRenderingContext2D, t: number, cx =
   }
   g.fillStyle = '#ffd84a';
   for (const p of proj) { g.fillRect(p.x | 0, p.y | 0, 1, 1); }
+  g.restore();
+}
+
+
+// 3D projection skeleton: renders a 3D cube projected to 2D canvas.
+export function drawThreeDProjection(g: CanvasRenderingContext2D, t: number, cx = W / 2, cy = H / 2): void {
+  if (!THREE_D) return;
+  const a = t * 0.02;
+  const base = cubeVertices(28);
+  const pts = base.map((p) => rotate3DY(rotate3DX(p, a), a * 0.7));
+  const edges = cubeEdges();
+  const proj = pts.map((p) => project3Dto2D(p, { scale: 1, fov: 4, cx, cy }));
+  g.save(); g.globalAlpha=0.85; g.strokeStyle='#8ec5fc'; g.lineWidth=1;
+  for (const [i,j] of edges){ g.beginPath(); g.moveTo(proj[i].x,proj[i].y); g.lineTo(proj[j].x,proj[j].y); g.stroke(); }
+  g.fillStyle='#ffd84a'; for(const p of proj){ g.fillRect(p.x|0,p.y|0,1,1); }
   g.restore();
 }
